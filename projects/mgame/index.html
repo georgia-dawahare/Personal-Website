@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mGAME | g. dawahare</title>
+<meta name="description" content="">
+<meta property="og:title" content="mGAME | g. dawahare">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="site-title" href="/">g. dawahare</a>
+  <nav><a href="/projects/" class="active">Projects</a><a href="/writing/">Writing</a></nav>
+  <a class="pill" href="/contact-me/">Contact Me</a>
+</header>
+<main>
+<article class="project"><h1 class="item-title">mGAME</h1>
+<figure class="hero"><img src="/assets/img/42561be6-Artboard.png" alt=""></figure>
+<h1>mGAME</h1><h3>Context</h3><p>mGAME was a 3-term <a href="https://dali.dartmouth.edu/">DALI Lab</a> project that partnered with Dartmouth Hitchcock Medical Center’s Orthopedic department. It stands for maximizing<em> </em>Goal Attainment, Motivation, and Expectations and aims to promote patient recovery by encouraging them to set SMART goals. </p><p>I worked on mGAME during my senior winter at Dartmouth alongside two other developers, three designers, and one project manager. When I was rolled onto the project, it was in its second term and much of the app’s design and development were well underway. The primary goal of the term was to expand upon the functionality built in the first term and to begin the research and design for the second half of the project. This was my first DALI project that had a working MVP by the time I rolled onto the project. This revealed some of the challenges with building upon pre-existing code and design. Sometimes it’s not possible to ask the original developer or designer their intent, so you have to investigate why things are the way they are, and if it makes sense to change them. Depending on the scope of the project and the timing of your entry, you might be forced to adapt to the design and codebase that already exists, even if it’s less optimal. This adaptability is an invaluable skill to bring to any project, and it’s a skill that I’ve relied on as a software developer at Epic.</p><h3>The Problem</h3><p>After orthopedic treatment, the recovery process prioritize patients' pain management over their personal passions or goals. This approach can result in patients focusing solely on their pain and neglecting the impact their medical conditions have on their ability to carry out their wants and needs. There are no existing tools that address this problem, which makes it challenging for healthcare providers to develop the optimal treatment plan that takes into account their patients' passions and motivations. The goal of this project was to build a web and mobile application that incorporates a patient's personal goals into the medical treatment process. By providing a platform for patients to identify and pursue their passions, mGAME hopes to empower patients to take an active role in their own healthcare journey. This approach can help patients feel more engaged, motivated, and invested in their treatment, which can lead to better health outcomes and a more satisfying patient experience.</p>
+<h3>The Solution: Goal Development Intervention (GDI)</h3><p>The application consists of two main components: the goal development intervention (GDI) and the goal tracking intervention (GTI). The GDI helps guide patients in developing a goal that is related to their passion. The GTI then helps patients track their progress towards their goal and provides them with progress visualizations and notifications to keep them motivated.</p><p>Below is the first section of the GDI component, which identifies the primary and secondary body parts that are causing them pain and prompts them to indicate their level of pain using a slider. </p>
+<figure><img src="/assets/img/23bccaed-Where_are_you_currently_experiencing_discomfort__v2_with_pain_scale__281_29.png" alt="" loading="lazy"></figure>
+<h3>The Solution: GDI SMART Goals</h3><p>Sections 2 and 3 of the GDI survey utilize the Smart Framework to help patients set SMART goals (i.e., specific, measurable, attainable, relevant, and time bound). </p>
+<div class="gallery"><img src="/assets/img/3cd883be-Goal_Setting__281_29.png" alt="Goal Setting (1).png" loading="lazy"><img src="/assets/img/2e5200a0-Where_are_you_currently_experiencing_discomfort__v2_with_pain_scale__282_29.png" alt="Where are you currently experiencing discomfort_ v2 with pain scale (2).png" loading="lazy"></div>
+<figure><img src="/assets/img/e71b6ab6-Checkpoint_Goals_confirmation__281_29.jpg" alt="" loading="lazy"></figure>
+<h3>The Solution: Goal Tracking Intervention (GTI)</h3><p>The Goal Tracking feature is designed to help patients monitor their progress towards their goals and stay on track. The home page is where users quickly view and track their progress towards their goal. It displays a clear and concise description of the user's goal, a summary of the checkpoints they set to achieve their goal, and a progress bar depicting how much of their goal they have achieved thus far. These features provide users a clear understanding of what they are working towards and what additional steps they need to attain their goal.</p>
+<figure><img src="/assets/img/515c2c98-homepage.png" alt="" loading="lazy"></figure>
+<h3>The Solution: GTI Weekly Check-In</h3><p>Patient progress towards their goals is tracked through weekly check-ins. The four-question survey asks patients to confirm if they have completed any of their checkpoints, rate their weekly progress, and reflect on their effort to achieve their goal that week. Optionally, users can also reflect on how their progress made them feel and how they wanted to direct their focus in the next week.</p>
+<div class="gallery"><img src="/assets/img/56bfe7ee-Checkpoints_Order_1.png" alt="" loading="lazy"><img src="/assets/img/fe47ce3b-checkpoint_scale.png" alt="" loading="lazy"><img src="/assets/img/556a3808-Effort_draft_percentage.png" alt="" loading="lazy"><img src="/assets/img/13875c47-Gratitude.png" alt="" loading="lazy"></div>
+<h3>The Solution: GTI Home</h3><p>The feature includes a graph that displays the progress of the patient's goal over time. The graphs make it simple for patients to see their progress at a glance.</p>
+<figure><img src="/assets/img/61a0b0c7-all_chosen.png" alt="" loading="lazy"></figure>
+<h3>My Contribution</h3><p>I was a developer on this project its second term, so much of the term was dedicated to user testing and enhancing the GDI functionalities and developing GTI functionalities. Aside from participating in product design meetings, I worked primarily on the front-end to create graphs using React data visualization libraries and improve the UI of the GTI survey.</p>
+<nav class="item-nav"><a class="prev" href="/projects/memry/"><span>Previous</span>Memry</a><a class="next" href="/projects/pcfa/"><span>Next</span>PCFA</a></nav></article>
+</main>
+<footer class="site-footer">
+  <h2>Let&rsquo;s Connect!</h2>
+  <p>Please reach out if you&rsquo;re interested in collaborating or learning more about my work.</p>
+  <p class="links"><a href="mailto:georgia.dawahare17@gmail.com">Email</a><a href="https://www.linkedin.com/in/georgia-dawahare/">LinkedIn</a><a href="https://github.com/georgia-dawahare">GitHub</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,94 @@
+/* Colors and type taken from the Squarespace theme: slate text, peach accent, Inter body.
+   Fraunces stands in for the theme's Swear Display, which is licensed through Squarespace only. */
+:root {
+  --ink: hsl(195, 14%, 22%);
+  --ink-soft: hsl(195, 10%, 40%);
+  --accent: hsl(30, 80%, 69%);
+  --dark-accent: hsl(194, 25%, 37%);
+  --light-accent: hsl(231, 27%, 90%);
+  --bg: #fff;
+  --serif: "Fraunces", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, sans-serif;
+  --wide: 1200px;
+  --text: 720px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.7 var(--sans); }
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+a:hover { color: var(--dark-accent); }
+h1, h2, h3, h4 { font-family: var(--serif); font-weight: 300; line-height: 1.15; letter-spacing: -0.01em; }
+
+.site-header { max-width: var(--wide); margin: 0 auto; padding: 32px 24px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; }
+.site-title { font-family: var(--serif); font-size: 21px; text-decoration: none; }
+.site-header nav { display: flex; gap: 24px; }
+.site-header nav a { text-transform: uppercase; letter-spacing: .04em; font-size: 15px; text-decoration: none; padding-bottom: 4px; border-bottom: 1px solid transparent; }
+.site-header nav a.active, .site-header nav a:hover { border-bottom-color: var(--ink); }
+.site-header .pill { justify-self: end; }
+.pill { display: inline-block; border: 1.5px solid var(--ink); border-radius: 999px; padding: 8px 20px; text-transform: uppercase; letter-spacing: .04em; font-size: 14px; text-decoration: none; }
+.pill:hover { background: var(--ink); color: #fff; }
+
+main { max-width: var(--wide); margin: 0 auto; padding: 0 24px 80px; }
+
+/* Home */
+.home { display: grid; grid-template-columns: 1.1fr 1fr; gap: 64px; align-items: center; min-height: 70vh; }
+.home h1 { font-size: clamp(56px, 9vw, 120px); margin: 0 0 16px; }
+.home .eyebrow { text-transform: uppercase; letter-spacing: .12em; color: var(--dark-accent); font-weight: 600; font-size: 14px; }
+.home .about-title { font-size: 28px; margin: 32px 0 8px; }
+.portrait { border-radius: 200px 200px 0 0; width: 100%; max-width: 440px; justify-self: end; aspect-ratio: 3 / 4; object-fit: cover; }
+
+/* Projects grid */
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 48px 56px; padding-top: 24px; }
+.card { text-decoration: none; }
+.card .thumb { aspect-ratio: 1 / 1; display: grid; place-items: center; overflow: hidden; background: #fff; }
+.card .thumb img { max-height: 100%; object-fit: contain; transition: transform .3s; }
+.card:hover .thumb img { transform: scale(1.03); }
+.card h2 { font-size: 26px; margin: 16px 0 0; }
+
+/* Project and post pages */
+.project, .post { max-width: var(--text); margin: 0 auto; }
+.item-title { font-size: clamp(40px, 6vw, 64px); margin: 24px 0 32px; }
+.project h3, .post h2, .post h3 { font-size: 30px; margin: 56px 0 12px; }
+.project h1:not(.item-title) { font-size: 28px; font-style: italic; margin: 32px 0 8px; }
+.project figure, .post figure { margin: 32px 0; }
+.project figure img, .post figure img { margin: 0 auto; max-height: 640px; width: auto; }
+.project figure.hero img { max-height: 360px; }
+figcaption, .project p > em:only-child { display: block; font-size: 15px; color: var(--ink-soft); text-align: center; margin-top: 8px; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 32px 0; }
+.gallery img { width: 100%; border: 1px solid var(--light-accent); }
+.button a { display: inline-block; background: var(--ink); color: #fff; border-radius: 999px; padding: 10px 22px; text-decoration: none; }
+.item-nav { display: flex; justify-content: space-between; gap: 24px; border-top: 1px solid var(--light-accent); margin-top: 72px; padding-top: 24px; }
+.item-nav a { text-decoration: none; font-family: var(--serif); font-size: 22px; }
+.item-nav a span { display: block; font-family: var(--sans); font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); }
+.item-nav .next { text-align: right; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 24px 0; }
+th, td { border-bottom: 1px solid var(--light-accent); padding: 8px 10px; text-align: left; }
+
+/* Writing */
+.writing { max-width: 960px; margin: 0 auto; }
+.post-row { display: grid; grid-template-columns: 280px 1fr; gap: 40px; text-decoration: none; padding: 40px 0; border-bottom: 1px solid var(--light-accent); }
+.post-row img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.post-row h2 { font-size: 30px; margin: 4px 0 12px; }
+.post-row p { margin: 0 0 12px; }
+.meta { font-size: 14px; color: var(--ink-soft); margin: 0; }
+.more { text-transform: uppercase; letter-spacing: .06em; font-size: 13px; border-bottom: 1px solid var(--accent); }
+.post h1 { font-size: clamp(36px, 5vw, 52px); margin: 8px 0 32px; }
+
+/* Contact */
+.contact { text-align: center; padding: 80px 0; }
+.contact h1 { font-size: clamp(44px, 7vw, 80px); margin: 0 0 24px; }
+
+.site-footer { background: var(--light-accent); text-align: center; padding: 64px 24px; }
+.site-footer h2 { font-size: 36px; margin: 0 0 8px; }
+.site-footer .links { display: flex; gap: 24px; justify-content: center; margin-top: 16px; }
+
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .site-header { grid-template-columns: 1fr auto; }
+  .site-header nav { grid-column: 1 / -1; grid-row: 2; justify-content: center; }
+  .home { grid-template-columns: 1fr; gap: 32px; min-height: 0; }
+  .portrait { justify-self: center; }
+  .grid { grid-template-columns: 1fr; }
+  .post-row { grid-template-columns: 1fr; gap: 16px; }
+}

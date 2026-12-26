@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>xBD Damage Assessment | g. dawahare</title>
+<meta name="description" content="">
+<meta property="og:title" content="xBD Damage Assessment | g. dawahare">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="site-title" href="/">g. dawahare</a>
+  <nav><a href="/projects/" class="active">Projects</a><a href="/writing/">Writing</a></nav>
+  <a class="pill" href="/contact-me/">Contact Me</a>
+</header>
+<main>
+<article class="project"><h1 class="item-title">xBD Damage Assessment</h1>
+<h3>Context</h3>
+<p>CSCI-GA 2271 is NYU Courant's graduate computer vision course, and our final project was a four-person research project. I took on the evaluation side of the project, which meant doing the careful, unglamorous work of making sure every number we reported was measured correctly. Our team chose building damage assessment from satellite images, a problem where a wrong number has real consequences. After a hurricane or wildfire, response teams use damage maps to decide where to send help first, and a model that looks accurate in a paper but fails on a new disaster can send that help to the wrong place.</p>
+<p>The project also ran on the course's Agent Track, which meant each of us built our part with an AI coding agent and kept a log of what it got right and wrong. That turned out to be one of the most useful parts of the experience.</p>
+<h3>The Problem</h3>
+<p>Most building damage models are trained and tested on images from the same disasters. In practice, the next disaster is rarely one the model has seen. A model trained mostly on hurricanes and wildfires might be asked to assess an earthquake or a flood.</p>
+<p>We used xBD, a public dataset of before and after satellite images from 19 disasters with about 425,000 labeled buildings, and asked two questions: 1) does a model still work on a type of disaster it never saw during training, and 2) can a model's own confidence tell us which of its predictions a person should double-check?</p>
+<p>To answer them, we compared three very different models on the same 53,137 test buildings: a Siamese CNN trained from scratch, DINOv2 (a large pretrained image model) with a small classification head trained on top, and a zero-shot vision-language model that was only given a written prompt.</p>
+<h3><a href="https://github.com/georgia-dawahare/xBD-damage-models">Link to GitHub Repository</a></h3>
+<h3>The Solution: Comparing Three Models</h3>
+<p>The first surprise was that the small CNN and DINOv2 performed the same. Both reached a macro-F1 of 0.75 (an F1 score averaged across the four damage levels, so the rare classes count as much as the common one) and about 86% accuracy. The zero-shot model barely beat a baseline that labels every building "no damage."</p>
+<p>The two trained models also made the same mistakes. Over 5,000 buildings were wrong for both, and most of them came from three hurricanes. Looking at those scenes showed why. In Hurricane Harvey, damage was mostly flooding, so roofs looked intact from above even when the label said the building was damaged. In Hurricane Matthew, the models had learned that most Matthew buildings in training were damaged and predicted damage for buildings that looked fine.</p>
+<figure><img src="/assets/img/xbd-errors.jpg" alt="Satellite images of two hurricane scenes with building outlines colored by damage level"><figcaption>Shared mistakes in two hurricane scenes: true labels, then the CNN&rsquo;s predictions, for a flooded Harvey scene and a Matthew scene. Outline colors show the damage level, from white (no damage) to red (destroyed). Imagery: xBD (Gupta et al., 2019), Maxar Open Data Program, CC BY-NC-SA 4.0.</figcaption></figure>
+
+<h3>The Solution: Holding Out a Disaster Type</h3>
+<p>To test transfer, my teammates retrained each model with every building of one disaster type removed, and I scored the retrained model against the original on exactly the same test buildings. Keeping the buildings identical was the important design choice: it meant any change in score came from what the model was trained on, not from which buildings it was graded on.</p>
+<p>Leaving a disaster type out always hurt performance on that type. The drop ranged from small for earthquakes to large for hurricanes, where DINOv2's macro-F1 fell from 0.67 to 0.37. Scores on the other disaster types barely changed.</p>
+<p>This was also where I learned to distrust a single headline number. On earthquakes, macro-F1 hardly moved, but accuracy fell from 99% to 79% because the model started calling undamaged buildings damaged. Only 32 of the 7,766 earthquake test buildings were actually damaged, so the average hid the problem.</p>
+<h3>The Solution: Flagging Predictions for Review</h3>
+<p>A model doesn't have to be perfect to be useful if it knows when it's unsure. For each model, I ranked buildings by how confident it was and sent the least confident 20% to a hypothetical human reviewer. That 20% held about two thirds of the trained models' mistakes, compared with 20% for a random sample, and it raised accuracy on the remaining buildings from 86% to about 94%. It still worked on a disaster type the CNN had never seen. The zero-shot model's confidence, on the other hand, was no better than picking at random.</p>
+<p>If I could spend more time on this project, I would turn the review step into a guarantee, choosing the review threshold so the kept predictions meet a target error rate instead of fixing the percentage ahead of time.</p>
+<h3>The Solution: Interactive Demo</h3>
+<p>I built a web page that walks through one test scene from each disaster type. You can switch between the true labels and each model's predictions, see which buildings each model got wrong, and see which ones it would flag for review. A second tab shows the held-out results. Every value on the page comes from the saved predictions and our evaluation code, so the demo can't drift from the report.</p>
+<h3>My Contribution</h3>
+<p>My team had four members, and each of us owned one part. Nancy built the data pipeline and ran the zero-shot model, Kyle built and trained the Siamese CNN, and Qian built and trained the DINOv2 model. I owned evaluation: I wrote the shared scoring code for all four experiments, ran the analysis, did the error analysis and built the demo. We wrote the report together.</p>
+<p>I used Claude Code as my coding agent for most of the implementation, so much of my job was deciding what to measure and checking that the numbers were right. The agent made mistakes that would have produced wrong results without any error message. For example, one script quietly returned a blank score (NaN) for a disaster type with no test buildings, and its first tests passed even after we removed a key step on purpose. I wrote check scripts with answers I'd worked out by hand, planted bugs to make sure the checks caught them, and verified that my scoring reproduced my teammates' own numbers before anything went into the report.</p>
+<nav class="item-nav"><span></span><a class="next" href="/projects/meu/"><span>Next</span>MeU</a></nav></article>
+</main>
+<footer class="site-footer">
+  <h2>Let&rsquo;s Connect!</h2>
+  <p>Please reach out if you&rsquo;re interested in collaborating or learning more about my work.</p>
+  <p class="links"><a href="mailto:georgia.dawahare17@gmail.com">Email</a><a href="https://www.linkedin.com/in/georgia-dawahare/">LinkedIn</a><a href="https://github.com/georgia-dawahare">GitHub</a></p>
+</footer>
+</body>
+</html>

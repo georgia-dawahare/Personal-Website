@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NightWalk | g. dawahare</title>
+<meta name="description" content="">
+<meta property="og:title" content="NightWalk | g. dawahare">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="site-title" href="/">g. dawahare</a>
+  <nav><a href="/projects/" class="active">Projects</a><a href="/writing/">Writing</a></nav>
+  <a class="pill" href="/contact-me/">Contact Me</a>
+</header>
+<main>
+<article class="project"><h1 class="item-title">NightWalk</h1>
+<h3>Context</h3>
+<p>NightWalk was a four-person final project for Computer Vision for Science and Engineering, a graduate course at NYU. I worked with Maria Beatriz Silva, Sara Vargas Martínez, and Finn Eskeland. Street lighting affects how safe a street feels and which way people choose to walk at night, but navigation tools like Google Maps don't account for it. We wanted to know whether a computer vision model could fill that in.</p>
+<h3>The Problem</h3>
+<p>The obvious approach is to map lighting from nighttime photos, but there aren't many. Street view providers cover far fewer places at night than during the day, and satellite images show light from above, not from where a person is walking.</p>
+<p>Daytime street photos are much easier to find, and they show things that should matter after dark: street lamps, storefronts, and trees that might block the light. So we asked: can a model look at a daytime photo of a street and predict how bright that street will be at night?</p>
+<h3><a href="https://github.com/saravargas88/NightWalk">Link to GitHub Repository</a></h3>
+<h3>The Solution: Pairing Day With Night</h3>
+<p>To train a model, we needed photos of the same places during the day and at night. Our daytime images came from cars that had driven the streets of downtown Manhattan. For the nighttime half, we went to the same spots on foot and took photos from about the same angle.</p>
+<p>GPS alone wasn't accurate enough to match them. Our team built a tool that takes a night photo, finds the closest daytime images, and lets a person pick the right one. That gave us 974 day and night pairs. Each night photo's average pixel brightness, measured relative to the rest of the dataset, became the number the model had to predict.</p>
+<figure><img src="/assets/img/nightwalk-pair.jpg" alt="The same storefront twice: a blurry daytime photo with dark windows, and a nighttime photo where the lit interior shows through the glass"><figcaption>One of our pairs, cropped. Left: the daytime image the model sees. Right: the matching night photo, which is only used to measure brightness.</figcaption></figure>
+<p>The pairs are approximate. The daytime images were taken about 10 years before the night ones, so parts of the scenes had changed, and the camera height and framing never lined up exactly.</p>
+<h3>The Solution: Predicting Brightness</h3>
+<p>We started with a simple baseline. We used Grounding DINO, a model that finds objects from a text prompt, to count the trees, street lamps, and storefronts in each daytime image, then fit a linear model from those counts to brightness. It explained only about 8% of the variation (R² = 0.081). Streets with more trees did tend to be darker, but counting objects wasn't enough.</p>
+<p>Next we trained EfficientNet-B0, a small image model, on the full daytime image. Our hypothesis was that teaching it to count those same objects first, on about 13,000 daytime images, would give it a head start on predicting brightness.</p>
+<p>It didn't. The best version of our counting approach reached an R² of 0.417, while the same model starting from standard ImageNet weights reached 0.460. A third version, pretrained on our street images without any labels, landed in between at 0.436.</p>
+<figure><img src="/assets/img/nightwalk-backbones.png" alt="Bar chart of validation and test R-squared for five starting points. On the test set ImageNet is highest at 0.460, followed by SSL at 0.436, and the three DINO-counts versions are lowest"><figcaption>How well each starting point predicts brightness, averaged over five folds. Solid bars are test results. SSL is the version pretrained without labels, and the three DINO-counts bars are versions of our counting approach.</figcaption></figure>
+<p>So a daytime photo does say something real about how bright a street is at night, and the best model captured nearly half of the variation. But whatever it picks up on is more than a count of lamps, storefronts, and trees. Our street lamp counts were also too low, because lampposts were often cropped out of the frame.</p>
+<h3>The Solution: A Well-Lit Route Planner</h3>
+<p>To show how the predictions could be used, we built a prototype route planner for Greenwich Village. It combines the predictions for each block and then looks for a path that trades some distance for better light.</p>
+<figure><img src="/assets/img/nightwalk-route.png" alt="Dark street map of Greenwich Village with a blue route cutting through Washington Square Park and a longer pink route going around it on streets colored yellow for brighter"><figcaption>Warren Weaver Hall to the Waverly Diner. Blue: the shortest route. Pink: the well-lit route. Streets are colored by predicted lighting. Map: OpenStreetMap contributors, CARTO.</figcaption></figure>
+<p>In this example, the shortest route is 778 m with an average lighting score of 0.42. The well-lit route is 1,057 m, a 36% detour, and raises the score to 0.74. This is one demonstration, not a safety guarantee. The predictions are noisy, they come from a small part of New York City, and pixel brightness depends on the phone's exposure, so it isn't the same as the light a person would actually see.</p>
+<p>The next steps we identified were taking day and night photos under a consistent setup, calibrating brightness to match what a pedestrian sees, and using panoramic images so street lamps aren't cut off.</p>
+<h3>My Contribution</h3>
+<p>I worked on the nighttime dataset. I walked the streets around Washington Square Park taking night photos, then matched mine to their daytime images. In our class presentation, I covered the daytime dataset, how we labeled it, and how we collected and paired the night photos.</p>
+<p>Maria Beatriz built the matching tool and the object labeling, Sara and Maria Beatriz trained the models, and Finn built the route planner.</p>
+<nav class="item-nav"><a class="prev" href="/projects/xbd/"><span>Previous</span>xBD Damage Assessment</a><a class="next" href="/projects/meu/"><span>Next</span>MeU</a></nav></article>
+</main>
+<footer class="site-footer">
+  <h2>Let&rsquo;s Connect!</h2>
+  <p>Please reach out if you&rsquo;re interested in collaborating or learning more about my work.</p>
+  <p class="links"><a href="mailto:georgia.dawahare17@gmail.com">Email</a><a href="https://www.linkedin.com/in/georgia-dawahare/">LinkedIn</a><a href="https://github.com/georgia-dawahare">GitHub</a></p>
+</footer>
+</body>
+</html>

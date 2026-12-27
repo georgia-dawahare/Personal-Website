@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temporal (De)construction of Visual Scenes | g. dawahare</title>
+<meta name="description" content="">
+<meta property="og:title" content="Temporal (De)construction of Visual Scenes | g. dawahare">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="site-title" href="/">g. dawahare</a>
+  <nav><a href="/projects/" class="active">Projects</a><a href="/writing/">Writing</a></nav>
+  <a class="pill" href="/contact-me/">Contact Me</a>
+</header>
+<main>
+<article class="project"><h1 class="item-title">Temporal (De)construction of Visual Scenes</h1>
+<h3>Context</h3>
+<p>This was my final project for NEURL-GA 3042, NYU's Computational Neuroscience course, in Fall 2025. Everything you see reaches your brain as spikes from the retinal ganglion cells, the neurons that carry signals out of the eye. Turning scenes into those spikes, and spikes back into scenes, helps us understand the retina, and it matters for algorithms that control devices like neural prostheses.</p>
+<p>I built both halves in simulation: an encoder that turns images and video into spikes, and a decoder that is trained to turn the spikes back into video.</p>
+<h3>The Problem</h3>
+<p>The simplest retinal models treat every moment on its own. A cell looks at the current frame, picks a firing rate, and forgets what it just did. Real cells don't work that way. After a neuron fires, for example, it is less likely to fire again right away.</p>
+<p>So I asked: if the encoder behaves a little more like a real retina over time, does the scene become easier to reconstruct from its spikes?</p>
+<h3>The Solution: A Static Encoder</h3>
+<p>I started with a linear-nonlinear Poisson (LNP) model, a standard baseline. It simulates 400 ganglion cells in a grid over the image. Each cell has a center-surround receptive field, so it compares the light in a small spot with the light in a ring around it. Half of the cells are ON cells, which prefer a bright center, and half are OFF cells, which prefer a dark one. That comparison sets the cell's firing rate, and its spikes are drawn at random from that rate in bins of 33 milliseconds, one per video frame.</p>
+<figure><img src="/assets/img/scene-reconstruction-receptive-fields.png" alt="Three by three grid of simulated receptive fields, each a small dot with a contrasting ring, shifting from left to right along the top of the image from cell 0 to cell 8"><figcaption>The first nine simulated receptive fields. Green panels are ON cells and blue panels are OFF cells.</figcaption></figure>
+<p>The images and video came from a public retina dataset (Onken et al., 2016). It also includes recordings from real ganglion cells, but I only used the images and video. Every spike in this project is simulated.</p>
+<h3>The Solution: Adding Time</h3>
+<p>The second encoder is a generalized linear model (GLM) based on Pillow et al. (2008). It keeps the same receptive fields and adds a filter that combines the stimulus across ten frames and a filter for each cell's own spike history. Pillow's model also has coupling filters, which let neighboring cells influence each other. My code supports them, but I left them at zero, so the cells here don't interact. I also set the filters by hand instead of fitting them to recordings.</p>
+<p>The spike-history filter does what it should. In the static encoder, a spike changes nothing about what the cell does next. In the temporal encoder, the firing rate drops sharply right after a spike and then recovers.</p>
+<figure><img src="/assets/img/scene-reconstruction-encoders.png" alt="Two line plots of one cell's firing rate over two seconds with spikes marked as vertical lines. The static encoder's rate stays nearly flat through seven spikes. The temporal encoder's rate falls from about 0.55 to 0.2 spikes per second after its one spike, then climbs back"><figcaption>One simulated cell watching the same video through each encoder. Vertical lines are spikes.</figcaption></figure>
+<h3>The Solution: Decoding with a ConvLSTM</h3>
+<p>For the decoder, I took inspiration from Zhang et al. (2020), who used deep neural networks to reconstruct natural scenes from retinal spikes. Mine is a much simpler, unoptimized version built around a convolutional LSTM (Shi et al., 2015), a network that carries a memory from frame to frame while keeping track of where things are in the image. Each cell's spikes are placed at its location to make a spike map, and the network reads the maps in order and outputs one frame for each.</p>
+<p>I trained one decoder on spikes from each encoder, using the first 40 frames of a two-second video, and tested it on the last 20.</p>
+<h3>The Solution: Comparing the Encoders</h3>
+<p>In the run I reported, the decoder trained on temporal spikes had lower error for roughly the first eight test frames. After that, the two were nearly the same.</p>
+<figure><img src="/assets/img/scene-reconstruction-error.png" alt="Line plot of reconstruction error for each of 20 test frames. The static encoder starts near 0.29 and the temporal encoder near 0.19. Both fall to about 0.03 by frame 8 and stay together"><figcaption>Reconstruction error (mean squared error) on each test frame, in the run from my report. Lower is better.</figcaption></figure>
+<p>I don't consider the question settled. The spikes and the network's starting weights are random, and in another saved run of the same comparison the static encoder finished slightly ahead, with an average error of 0.084 against 0.090. Both runs used the same two-second video. The encoders also differ in more than spike history, so even a steady gap wouldn't say which part caused it.</p>
+<p>Low error doesn't guarantee a recognizable picture either, and I didn't compare the decoder with a simple baseline such as a blank gray frame. I see this project as a working pipeline from scene to spikes to decoder, not as proof that the scene was recovered.</p>
+<p>If I could spend more time on this project, I would repeat the comparison over many runs and a larger, more varied set of videos, add that baseline, and split the decoder into two stages the way Zhang et al. did.</p>
+<h3>My Contribution</h3>
+<p>This was an individual project. I implemented both encoders and the decoder in Python, with PyTorch for the decoder, ran the comparison, and wrote the report. The ideas behind the models come from the papers above: the temporal encoder from Pillow et al., the spike-to-image approach from Zhang et al., and the ConvLSTM from Shi et al.</p>
+<nav class="item-nav"><a class="prev" href="/projects/nightwalk/"><span>Previous</span>NightWalk</a><a class="next" href="/projects/meu/"><span>Next</span>MeU</a></nav></article>
+</main>
+<footer class="site-footer">
+  <h2>Let&rsquo;s Connect!</h2>
+  <p>Please reach out if you&rsquo;re interested in collaborating or learning more about my work.</p>
+  <p class="links"><a href="mailto:georgia.dawahare17@gmail.com">Email</a><a href="https://www.linkedin.com/in/georgia-dawahare/">LinkedIn</a><a href="https://github.com/georgia-dawahare">GitHub</a></p>
+</footer>
+</body>
+</html>

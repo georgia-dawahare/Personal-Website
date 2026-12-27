@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decoding Images Over Time in the Mouse Brain | g. dawahare</title>
+<meta name="description" content="">
+<meta property="og:title" content="Decoding Images Over Time in the Mouse Brain | g. dawahare">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="site-title" href="/">g. dawahare</a>
+  <nav><a href="/projects/" class="active">Projects</a><a href="/writing/">Writing</a></nav>
+  <a class="pill" href="/contact-me/">Contact Me</a>
+</header>
+<main>
+<article class="project"><h1 class="item-title">Decoding Images Over Time in the Mouse Brain</h1>
+<h3>Context</h3>
+<p>Neural Data Science is a graduate course at NYU, and the final project was a short research paper on one of the course's datasets. I worked with Albin Rahman. I came into the class interested in visual prosthetics, devices that send signals into the visual parts of the brain to restore some sight. One question kept coming up for me: when a signal reaches a part of the brain, how long does it take before that signal actually carries what the person is looking at?</p>
+<p>We couldn't study a prosthesis directly, so we asked the same question about normal vision in mice, where the data is public and unusually complete.</p>
+<h3>The Problem</h3>
+<p>Visual information enters the brain through the thalamus, reaches the primary visual cortex (V1), and then spreads to several higher visual areas. Earlier work showed that these areas start responding to a flash of light in order, with higher areas responding later. But a response only tells you that something appeared. It doesn't tell you when the area knows which image it is.</p>
+<p>So we asked: how soon after a natural image appears can each of eight visual areas tell which of 118 images it is, and how long after it first responds?</p>
+<p>We used the Allen Brain Observatory's Neuropixels recordings, where hundreds of neurons across all eight areas were recorded at the same time while mice watched natural images. Recording every area at once is what makes the comparison fair: the same mouse, the same moment, the same images.</p>
+<h3><a href="https://github.com/georgia-dawahare/spike-sites-to-sight">Link to GitHub Repository</a></h3>
+<h3>The Solution: Decoding Over Time</h3>
+<p>For each area, I trained a simple decoder to guess which image was on screen from the spikes of 20 neurons, counting spikes from the moment the image appeared up to a growing time window (10 ms, 20 ms, and so on up to 250 ms). Using the same number of neurons in every area kept areas with more recorded neurons from looking better just because of size. Then I found the first window from which the decoder stayed above a significance threshold. That point is the area's discrimination latency: when it starts to tell the images apart.</p>
+<p>Every area could identify the image better than chance by 250 ms, and the order roughly followed the hierarchy. LGN, the thalamic relay to cortex, got there first at 58 ms, V1 at 68 ms, three nearby areas within about 10 ms of V1, and the higher areas later, out to 98 ms. Another thalamic area, LP, was much slower at 127 ms, but it responded weakly to these images, so its timing is the least certain. With only six mice the trend was borderline (p = 0.066), and clearly significant (p = 0.008) only once LP was left out, a choice made after seeing the data, so I treat it as a strong hint rather than a settled result.</p>
+<figure><img src="/assets/img/mouse-vision-fig1.png" alt="Line plots of decoding accuracy rising over time for eight visual areas, a scatter plot of discrimination latency against hierarchy score, and line plots showing the previous image fading while the current image becomes decodable in V1 and AM"><figcaption>(A) How well each area identifies the image as the counting window grows. (B) When each area starts to tell images apart, against its anatomical hierarchy score. (C) Because images were shown back to back, the previous image stays decodable early on and is overtaken by the current one at about 130 ms.</figcaption></figure>
+<p>The trend held when I changed the number of neurons, kept only moments when the mouse was sitting still, and swapped in three other decoders. That last check mattered to me: four different decoders agreed on the timing even when they disagreed on final accuracy, which suggests the timing comes from when the signal arrives in the brain, not from the decoder I picked.</p>
+<h3>The Solution: Detection Comes Before Discrimination</h3>
+<p>Next I measured, for the same neurons, when their firing first changed at all. In every area, the neurons reacted 19 to 49 ms before the image could be decoded (75 ms in LP). No area in any mouse had a gap shorter than 16 ms. The first spikes say "something changed," and the information that separates one image from another builds over the next few tens of milliseconds.</p>
+<figure><img src="/assets/img/mouse-vision-fig2.png" alt="Dumbbell chart showing, for each area, an open circle for when neurons first respond and a filled circle later for when the image becomes decodable"><figcaption>Open circles: when each area's neurons first change their firing. Filled circles: when the image becomes decodable. The bar between them is the gap.</figcaption></figure>
+<p>The gap looked larger in higher areas, but with six mice that trend wasn't statistically significant, and we say so in the paper. Part of the gap is also built into the method, since detecting a response averages thousands of presentations while the decoder works one presentation at a time. Comparing the gap between areas is more trustworthy than reading its exact size.</p>
+<h3>The Solution: Repeats, Detail, and Dimensions</h3>
+<p>We also looked at what changes the timing. When the same image had been shown two images earlier, the later part of the response in cortical areas was 5 to 14% weaker, but the image wasn't decoded any sooner. Albin found that images with more of their contrast in fine detail were decoded later, which fits a picture where coarse differences arrive first and finer ones later. Using principal component analysis, I found that each area starts out carrying image identity along a few directions in its activity and spreads into more of them over time.</p>
+<p>For prosthetics, the lesson I took away is that a brain signal should be judged by when it carries content, not when it first shows up.</p>
+<h3>My Contribution</h3>
+<p>I came up with the question and built the decoding pipeline that every analysis in the paper runs on. I designed and ran the timing, detection, repeat, and dimension analyses and the decoder comparison, made most of the figures, and wrote the paper. Albin proposed and ran the image-detail analysis on top of my pipeline and revised those sections.</p>
+<p>I used Claude Code as my coding agent for the code and first drafts, so a lot of my work was deciding what a fair test looked like and checking the results. Several early numbers changed once I looked closely. For example, a first measure of response timing turned out to track how strongly an area responded rather than when, so I added a check that holds response strength fixed, and the flash-response trend mostly disappeared under it. I also built an interactive page in the repository that plays back when each of the eight areas starts to respond and to tell images apart.</p>
+<nav class="item-nav"><span></span><a class="next" href="/projects/xbd/"><span>Next</span>xBD Damage Assessment</a></nav></article>
+</main>
+<footer class="site-footer">
+  <h2>Let&rsquo;s Connect!</h2>
+  <p>Please reach out if you&rsquo;re interested in collaborating or learning more about my work.</p>
+  <p class="links"><a href="mailto:georgia.dawahare17@gmail.com">Email</a><a href="https://www.linkedin.com/in/georgia-dawahare/">LinkedIn</a><a href="https://github.com/georgia-dawahare">GitHub</a></p>
+</footer>
+</body>
+</html>

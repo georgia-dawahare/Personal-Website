@@ -54,6 +54,7 @@ main { max-width: var(--wide); margin: 0 auto; padding: 0 24px 80px; }
 .project figure, .post figure { margin: 32px 0; }
 .project figure img, .post figure img { margin: 0 auto; max-height: 640px; width: auto; }
 .project figure.hero img { max-height: 360px; }
+.project figure video { display: block; width: 100%; height: auto; }
 figcaption, .project p > em:only-child { display: block; font-size: 15px; color: var(--ink-soft); text-align: center; margin-top: 8px; }
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 32px 0; }
 .gallery img { width: 100%; border: 1px solid var(--light-accent); }
